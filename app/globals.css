@@ -368,12 +368,19 @@ a {
 .av-mobile-panel.open {
   transform: translateX(0);
 }
-.av-mobile-panel a {
+.av-mobile-panel a,
+.av-mobile-panel .panel-link {
   padding: 14px 12px;
   font-family: var(--pixel);
   font-size: 11px;
   color: var(--ink-dim);
   border-bottom: 1px dashed var(--line-2);
+}
+.av-mobile-panel .panel-link {
+  background: none;
+  border-width: 0 0 1px;
+  text-align: left;
+  cursor: pointer;
 }
 .av-mobile-panel a.active {
   color: var(--cyan);
@@ -1264,15 +1271,9 @@ a {
 }
 
 /* game over modal */
-.modal-bd {
-  position: fixed;
-  inset: 0;
-  z-index: 80;
+/* <dialog> modal nativo: el ::backdrop reemplaza al antiguo contenedor. */
+.modal::backdrop {
   background: rgba(0, 0, 0, 0.7);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
 }
 .modal {
   width: min(480px, 96vw);
@@ -1283,7 +1284,7 @@ a {
     inset 0 0 16px rgba(255, 0, 110, 0.18);
   padding: 32px;
   text-align: center;
-  position: relative;
+  color: var(--ink);
 }
 .modal::before {
   content: "";

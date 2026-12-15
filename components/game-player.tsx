@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useReducer, useState } from "react";
+import { GameOverDialog } from "@/components/game-over-dialog";
 import { saveScore } from "@/lib/scores-store";
 import { useSession } from "@/lib/session";
 
@@ -14,41 +15,78 @@ interface GamePlayerProps {
   readonly gameTitle: string;
 }
 
+// --- Estado de la partida --------------------------------------------------
+// Un solo estado con `status` hace imposibles combinaciones como "guardada
+// pero sin terminar" o "en pausa y terminada a la vez".
+
+type Status = "playing" | "paused" | "over";
+
+interface GameState {
+  status: Status;
+  score: number;
+  lives: number;
+  saved: boolean;
+}
+
+type GameAction =
+  | { type: "tick"; points: number }
+  | { type: "togglePause" }
+  | { type: "end" }
+  | { type: "saved" }
+  | { type: "restart" };
+
+const INITIAL_STATE: GameState = {
+  status: "playing",
+  score: 0,
+  lives: INITIAL_LIVES,
+  saved: false,
+};
+
+function gameReducer(state: GameState, action: GameAction): GameState {
+  switch (action.type) {
+    case "tick":
+      return state.status === "playing"
+        ? { ...state, score: state.score + action.points }
+        : state;
+    case "togglePause":
+      if (state.status === "over") return state;
+      return { ...state, status: state.status === "paused" ? "playing" : "paused" };
+    case "end":
+      return { ...state, status: "over" };
+    case "saved":
+      return state.status === "over" ? { ...state, saved: true } : state;
+    case "restart":
+      return INITIAL_STATE;
+  }
+}
+
 // Simulación de la plantilla: el área de juego es solo el marco CRT con
 // decoración; el puntaje sube al azar. Aquí se montarán los juegos reales.
 export function GamePlayer({ gameId, gameTitle }: GamePlayerProps) {
   const { user } = useSession();
-  const [score, setScore] = useState(0);
-  const [lives, setLives] = useState(INITIAL_LIVES);
-  const [paused, setPaused] = useState(false);
-  const [over, setOver] = useState(false);
-  const [saved, setSaved] = useState(false);
+  const [{ status, score, lives, saved }, dispatch] = useReducer(
+    gameReducer,
+    INITIAL_STATE,
+  );
   // null = el usuario aún no editó el nombre: se usa el de la sesión.
   // Así el primer render coincide con el servidor (invitado).
   const [typedName, setTypedName] = useState<string | null>(null);
 
   const name = typedName ?? user?.name ?? "INVITADO";
   const level = 1 + Math.floor(score / POINTS_PER_LEVEL);
+  const paused = status === "paused";
 
   useEffect(() => {
-    if (over || paused) return;
+    if (status !== "playing") return;
     const timer = setInterval(() => {
-      setScore((current) => current + Math.floor(10 + Math.random() * 90));
+      dispatch({ type: "tick", points: Math.floor(10 + Math.random() * 90) });
     }, TICK_MS);
     return () => clearInterval(timer);
-  }, [over, paused]);
-
-  const restart = () => {
-    setScore(0);
-    setLives(INITIAL_LIVES);
-    setPaused(false);
-    setOver(false);
-    setSaved(false);
-  };
+  }, [status]);
 
   const handleSave = () => {
     saveScore({ game: gameId, score, name });
-    setSaved(true);
+    dispatch({ type: "saved" });
   };
 
   return (
@@ -76,14 +114,14 @@ export function GamePlayer({ gameId, gameTitle }: GamePlayerProps) {
           <button
             type="button"
             className="btn yellow"
-            onClick={() => setPaused((current) => !current)}
+            onClick={() => dispatch({ type: "togglePause" })}
           >
             {paused ? "REANUDAR" : "PAUSA"}
           </button>
           <button
             type="button"
             className="btn magenta"
-            onClick={() => setOver(true)}
+            onClick={() => dispatch({ type: "end" })}
           >
             FIN
           </button>
@@ -120,44 +158,15 @@ export function GamePlayer({ gameId, gameTitle }: GamePlayerProps) {
         </div>
       </div>
 
-      {over && (
-        <div className="modal-bd">
-          <dialog
-            className="modal"
-            open
-            aria-modal="true"
-            aria-labelledby="game-over-title"
-          >
-            <h2 id="game-over-title">FIN DEL JUEGO</h2>
-            <div className="final-label">PUNTUACIÓN FINAL</div>
-            <div className="final">{score.toLocaleString("es-ES")}</div>
-            {saved ? (
-              <div className="toast-saved">▸ PUNTUACIÓN GUARDADA_</div>
-            ) : (
-              <div className="input-row">
-                <input
-                  value={name}
-                  onChange={(event) =>
-                    setTypedName(event.target.value.toUpperCase().slice(0, 10))
-                  }
-                  placeholder="TUS INICIALES"
-                  aria-label="Tus iniciales"
-                />
-                <button type="button" className="btn yellow" onClick={handleSave}>
-                  GUARDAR PUNTUACIÓN
-                </button>
-              </div>
-            )}
-            <div className="actions">
-              <button type="button" className="btn" onClick={restart}>
-                JUGAR DE NUEVO
-              </button>
-              <Link href="/" className="btn magenta">
-                VOLVER AL VAULT
-              </Link>
-            </div>
-          </dialog>
-        </div>
+      {status === "over" && (
+        <GameOverDialog
+          score={score}
+          name={name}
+          saved={saved}
+          onNameChange={setTypedName}
+          onSave={handleSave}
+          onRestart={() => dispatch({ type: "restart" })}
+        />
       )}
     </div>
   );

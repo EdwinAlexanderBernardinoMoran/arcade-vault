@@ -11,7 +11,23 @@ const PLAYERS = [
   "DROID_X", "RGB_QUEEN", "PIXEL_DAD", "RETROVIRA", "VECTORX", "JOY_STK",
 ];
 
-export function seededScores(seed: number, count = 12): ScoreRow[] {
+// Hash FNV-1a de 32 bits: semilla estable y distinta para cada id de juego.
+function hashSeed(value: string): number {
+  let hash = 0x811c9dc5;
+  for (const char of value) {
+    hash ^= char.codePointAt(0) ?? 0;
+    hash = Math.imul(hash, 0x01000193);
+  }
+  return hash >>> 0;
+}
+
+// Tabla de posiciones simulada de un juego. La misma para todas las pantallas
+// (detalle y Salón de la Fama), con más o menos filas según `count`.
+export function getLeaderboard(gameId: string, count = 12): ScoreRow[] {
+  return seededScores(hashSeed(gameId), count);
+}
+
+function seededScores(seed: number, count = 12): ScoreRow[] {
   let state = seed;
   const random = () => {
     state = (state * 9301 + 49297) % 233280;

@@ -1,13 +1,27 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { GAMES } from "@/lib/games";
-import { seededScores } from "@/lib/scores";
+import { GAMES, getGameById } from "@/lib/games";
+import { getLeaderboard } from "@/lib/scores";
 
 // Los ids son un conjunto cerrado de 8: se prerenderizan todos en build.
 export function generateStaticParams() {
   return GAMES.map((game) => ({ id: game.id }));
 }
+
+export async function generateMetadata({
+  params,
+}: PageProps<"/juegos/[id]">): Promise<Metadata> {
+  const game = getGameById((await params).id);
+  if (!game) return {};
+  return {
+    title: `${game.title} · Arcade Vault`,
+    description: game.short,
+  };
+}
+
+const ROW_CLASSES = ["lb-row top1", "lb-row top2", "lb-row top3"] as const;
 
 // La página es síncrona: el acceso a `params` ocurre dentro de <Suspense>
 // para que el shell estático sea instantáneo (cacheComponents).
@@ -35,17 +49,10 @@ async function GameDetail({
   readonly params: PageProps<"/juegos/[id]">["params"];
 }) {
   const { id } = await params;
-  const game = GAMES.find((candidate) => candidate.id === id);
+  const game = getGameById(id);
   if (!game) notFound();
 
-  const scores = seededScores(id.length * 17 + 3, 10);
-  
-  const getLeaderboardRowClassName = (index: number) => {
-    if (index === 0) return "lb-row top1";
-    if (index === 1) return "lb-row top2";
-    if (index === 2) return "lb-row top3";
-    return "lb-row";
-  };
+  const scores = getLeaderboard(id, 10);
 
   return (
     <div className="av-detail fade-in">
@@ -69,24 +76,14 @@ async function GameDetail({
             </div>
             <div>
               <div className="l">Mejor global</div>
-              <div
-                className="v"
-                style={{
-                  color: "var(--magenta)",
-                  textShadow: "0 0 6px rgba(255,0,110,0.5)",
-                }}
-              >
+              <div className="v text-magenta! [text-shadow:0_0_6px_rgba(255,0,110,0.5)]!">
                 {game.best.toLocaleString("es-ES")}
               </div>
             </div>
             <div>
               <div className="l">Dificultad</div>
               <div
-                className="v"
-                style={{
-                  color: "var(--yellow)",
-                  textShadow: "0 0 6px rgba(245,255,0,0.5)",
-                }}
+                className="v text-yellow! [text-shadow:0_0_6px_rgba(245,255,0,0.5)]!"
                 aria-label="Dificultad: 3 de 5"
               >
                 ★ ★ ★ ☆ ☆
@@ -108,20 +105,11 @@ async function GameDetail({
         <div className="leaderboard">
           <h3>MEJORES PUNTUACIONES</h3>
           {scores.map((row, index) => (
-            <div
-              key={row.name}
-              className={getLeaderboardRowClassName(index)}
-            >
+            <div key={row.rank} className={ROW_CLASSES[index] ?? "lb-row"}>
               <div className="rk">#{String(row.rank).padStart(2, "0")}</div>
               <div className="pl">
                 {row.name}
-                <div
-                  style={{
-                    fontSize: 10,
-                    color: "var(--ink-faint)",
-                    letterSpacing: "0.1em",
-                  }}
-                >
+                <div className="text-[10px]! tracking-widest! text-ink-faint!">
                   {row.date}
                 </div>
               </div>
