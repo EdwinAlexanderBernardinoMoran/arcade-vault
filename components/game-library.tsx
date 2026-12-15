@@ -1,49 +1,15 @@
-"use client";
-
-import { useState } from "react";
 import { GameCard } from "@/components/game-card";
-import { CATS, GAMES, type GameFilter } from "@/lib/games";
+import { LibraryFilters } from "@/components/library-filters";
+import { GAMES, filterGames, type LibraryFilters as Filters } from "@/lib/games";
 
-export function GameLibrary() {
-  const [query, setQuery] = useState("");
-  const [category, setCategory] = useState<GameFilter>("TODOS");
-
-  // Valor derivado del estado: se calcula en el render, sin useMemo ni efectos.
-  const term = query.trim().toLowerCase();
-  const games = GAMES.filter(
-    (game) =>
-      (category === "TODOS" || game.cat === category) &&
-      game.title.toLowerCase().includes(term),
-  );
+// Server Component: filtra en el servidor según la URL y solo delega al
+// cliente el input de búsqueda.
+export function GameLibrary({ query, category }: Readonly<Filters>) {
+  const games = filterGames(GAMES, { query, category });
 
   return (
     <>
-      <div className="av-filters">
-        <div className="av-search">
-          <span className="ico" aria-hidden="true">
-            ⌕
-          </span>
-          <input
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Buscar un juego por nombre…"
-            aria-label="Buscar un juego por nombre"
-          />
-        </div>
-        <div className="av-chips">
-          {CATS.map((filter) => (
-            <button
-              key={filter}
-              type="button"
-              className={filter === category ? "chip active" : "chip"}
-              aria-pressed={filter === category}
-              onClick={() => setCategory(filter)}
-            >
-              {filter}
-            </button>
-          ))}
-        </div>
-      </div>
+      <LibraryFilters query={query} category={category} />
 
       <div className="av-grid">
         {games.map((game) => (

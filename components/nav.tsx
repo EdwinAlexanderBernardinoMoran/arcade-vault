@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { useSession } from "@/lib/session";
+import { signOut, useSession } from "@/lib/session";
 
 type NavSection = "biblioteca" | "salon" | "auth";
 
@@ -17,7 +17,7 @@ function sectionOf(pathname: string): NavSection | null {
 
 export function Nav() {
   const pathname = usePathname();
-  const { user, signOut } = useSession();
+  const { user } = useSession();
   const [open, setOpen] = useState(false);
 
   const section = sectionOf(pathname);

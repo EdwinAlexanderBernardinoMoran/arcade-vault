@@ -1,23 +1,19 @@
-"use client";
-
 import Link from "next/link";
-import { useState } from "react";
-import { GAMES } from "@/lib/games";
+import { YourBestMark } from "@/components/your-best-mark";
+import { GAMES, type Game } from "@/lib/games";
 import { seededScores } from "@/lib/scores";
-import { useSession } from "@/lib/session";
 
 const fmt = (value: number) => value.toLocaleString("es-ES");
 const pad = (value: number) => String(value).padStart(2, "0");
+const ROW_DELAY_MS = 50;
+const PODIUM_CLASSES = ["top1", "top2", "top3"] as const;
 
-export function HallOfFame() {
-  const { user } = useSession();
-  const [tab, setTab] = useState(GAMES[0].id);
-
-  const game = GAMES.find((candidate) => candidate.id === tab) ?? GAMES[0];
+// Server Component: los datos son determinísticos y se calculan en el
+// servidor. El juego activo viene de la URL (?juego=id), no de estado local.
+export function HallOfFame({ game }: { readonly game: Game }) {
   const rows = seededScores(game.id.length * 23 + 7, 12);
   const [first, second, third] = rows;
 
-  // Marca ficticia del usuario, igual que la plantilla (no usa av_scores).
   const youRank = 8 + (game.id.length % 4);
   const youScore = rows[5].score - 2400;
 
@@ -30,19 +26,20 @@ export function HallOfFame() {
         </p>
       </div>
 
-      <div className="hall-tabs">
+      <nav className="hall-tabs" aria-label="Juegos">
         {GAMES.map((candidate) => (
-          <button
+          <Link
             key={candidate.id}
-            type="button"
-            className={`chip${tab === candidate.id ? " active" : ""}`}
-            aria-pressed={tab === candidate.id}
-            onClick={() => setTab(candidate.id)}
+            href={`/salon?juego=${candidate.id}`}
+            replace
+            scroll={false}
+            className={candidate.id === game.id ? "chip active" : "chip"}
+            aria-current={candidate.id === game.id ? "true" : undefined}
           >
             {candidate.title}
-          </button>
+          </Link>
         ))}
-      </div>
+      </nav>
 
       <div className="podium">
         <div className="podium-slot silver">
@@ -76,16 +73,12 @@ export function HallOfFame() {
           <div>FECHA</div>
         </div>
         {rows.map((row, index) => {
-          let rankClass = "";
-          if (index === 0) rankClass = " top1";
-          else if (index === 1) rankClass = " top2";
-          else if (index === 2) rankClass = " top3";
-
+          const podium = PODIUM_CLASSES[index];
           return (
             <div
               key={`${game.id}-${row.rank}`}
-              className={`tr${rankClass}`}
-              style={{ animationDelay: `${index * 50}ms` }}
+              className={podium ? `tr ${podium}` : "tr"}
+              style={{ animationDelay: `${index * ROW_DELAY_MS}ms` }}
             >
               <div className="rk">#{pad(row.rank)}</div>
               <div className="pl">{row.name}</div>
@@ -94,27 +87,12 @@ export function HallOfFame() {
             </div>
           );
         })}
-        {user && (
-          <>
-            <div className="tr you-label">
-              ▸ TU MEJOR MARCA EN {game.title}
-            </div>
-            <div
-              className="tr you"
-              style={{ animationDelay: `${rows.length * 50 + 50}ms` }}
-            >
-              <div className="rk text-yellow">#{pad(youRank)}</div>
-              <div className="pl text-yellow">{user.name}</div>
-              <div
-                className="sc text-yellow"
-                style={{ textShadow: "0 0 6px rgba(245,255,0,0.5)" }}
-              >
-                {fmt(youScore)}
-              </div>
-              <div className="dt">11/05/2026</div>
-            </div>
-          </>
-        )}
+        <YourBestMark
+          gameTitle={game.title}
+          rank={youRank}
+          score={youScore}
+          animationDelayMs={rows.length * ROW_DELAY_MS + ROW_DELAY_MS}
+        />
       </div>
 
       <div className="mt-8 text-center">
