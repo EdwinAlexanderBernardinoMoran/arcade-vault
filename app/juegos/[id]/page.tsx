@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { LoadingText } from "@/components/loading-text";
+import { formatCompact, formatScore } from "@/lib/format";
 import { GAMES, getGameById } from "@/lib/games";
 import { getLeaderboard } from "@/lib/scores";
+import { ButtonLink } from "@/components/ui/button";
 
 // Los ids son un conjunto cerrado de 8: se prerenderizan todos en build.
 export function generateStaticParams() {
@@ -16,7 +18,7 @@ export async function generateMetadata({
   const game = getGameById((await params).id);
   if (!game) return {};
   return {
-    title: `${game.title} · Arcade Vault`,
+    title: game.title,
     description: game.short,
   };
 }
@@ -36,9 +38,7 @@ export default function GameDetailPage({ params }: { readonly params: PageProps<
 function DetailFallback() {
   return (
     <div className="av-detail" aria-busy="true">
-      <div className="pixel text-[11px] tracking-[0.18em] text-ink-faint">
-        CARGANDO<span className="blink">_</span>
-      </div>
+      <LoadingText />
     </div>
   );
 }
@@ -72,12 +72,12 @@ async function GameDetail({
           <div className="stat-strip">
             <div>
               <div className="l">Partidas</div>
-              <div className="v">{game.plays}</div>
+              <div className="v">{formatCompact(game.plays)}</div>
             </div>
             <div>
               <div className="l">Mejor global</div>
               <div className="v text-magenta! [text-shadow:0_0_6px_rgba(255,0,110,0.5)]!">
-                {game.best.toLocaleString("es-ES")}
+                {formatScore(game.best)}
               </div>
             </div>
             <div>
@@ -91,12 +91,12 @@ async function GameDetail({
             </div>
           </div>
           <div className="detail-actions">
-            <Link href={`/juegos/${game.id}/jugar`} className="btn xl pulse">
+            <ButtonLink href={`/juegos/${game.id}/jugar`} size="xl" className="pulse">
               ▶ JUGAR AHORA
-            </Link>
-            <Link href="/" className="btn ghost lg">
+            </ButtonLink>
+            <ButtonLink href="/" variant="ghost" size="lg">
               VOLVER AL VAULT
-            </Link>
+            </ButtonLink>
           </div>
         </div>
       </div>
@@ -113,7 +113,7 @@ async function GameDetail({
                   {row.date}
                 </div>
               </div>
-              <div className="sc">{row.score.toLocaleString("es-ES")}</div>
+              <div className="sc">{formatScore(row.score)}</div>
             </div>
           ))}
         </div>

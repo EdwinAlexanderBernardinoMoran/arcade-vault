@@ -1,10 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useReducer, useState } from "react";
 import { GameOverDialog } from "@/components/game-over-dialog";
+import { formatScore } from "@/lib/format";
 import { saveScore } from "@/lib/scores-store";
 import { useSession } from "@/lib/session";
+import { Button, ButtonLink } from "@/components/ui/button";
 
 const TICK_MS = 220;
 const POINTS_PER_LEVEL = 2500;
@@ -99,7 +100,7 @@ export function GamePlayer({ gameId, gameTitle }: GamePlayerProps) {
           </div>
           <div className="hud-stat">
             <div className="l">Puntuación</div>
-            <div className="v">{score.toLocaleString("es-ES")}</div>
+            <div className="v">{formatScore(score)}</div>
           </div>
           <div className="hud-stat lives">
             <div className="l">Vidas</div>
@@ -111,23 +112,18 @@ export function GamePlayer({ gameId, gameTitle }: GamePlayerProps) {
           </div>
         </div>
         <div className="hud-actions">
-          <button
-            type="button"
-            className="btn yellow"
+          <Button
+            variant="yellow"
             onClick={() => dispatch({ type: "togglePause" })}
           >
             {paused ? "REANUDAR" : "PAUSA"}
-          </button>
-          <button
-            type="button"
-            className="btn magenta"
-            onClick={() => dispatch({ type: "end" })}
-          >
+          </Button>
+          <Button variant="magenta" onClick={() => dispatch({ type: "end" })}>
             FIN
-          </button>
-          <Link href={`/juegos/${gameId}`} className="btn ghost">
+          </Button>
+          <ButtonLink href={`/juegos/${gameId}`} variant="ghost">
             SALIR
-          </Link>
+          </ButtonLink>
         </div>
       </div>
 

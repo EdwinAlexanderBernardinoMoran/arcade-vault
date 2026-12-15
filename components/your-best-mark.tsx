@@ -1,5 +1,6 @@
 "use client";
 
+import { formatScore } from "@/lib/format";
 import { useSession } from "@/lib/session";
 
 interface YourBestMarkProps {
@@ -33,7 +34,7 @@ export function YourBestMark({
           className="sc text-yellow"
           style={{ textShadow: "0 0 6px rgba(245,255,0,0.5)" }}
         >
-          {score.toLocaleString("es-ES")}
+          {formatScore(score)}
         </div>
         <div className="dt">11/05/2026</div>
       </div>

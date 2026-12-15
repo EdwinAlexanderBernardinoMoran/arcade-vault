@@ -1,12 +1,14 @@
 import { TiltLink } from "@/components/tilt-link";
+import { formatScore } from "@/lib/format";
 import type { Game, GameColor } from "@/lib/games";
+import { buttonClass, type ButtonVariant } from "@/components/ui/button";
 
 // El prototipo solo da variante propia al magenta y al amarillo.
-const BTN_CLASS: Record<GameColor, string> = {
-  cyan: "btn",
-  green: "btn",
-  magenta: "btn magenta",
-  yellow: "btn yellow",
+const BTN_VARIANT: Record<GameColor, ButtonVariant> = {
+  cyan: "primary",
+  green: "primary",
+  magenta: "magenta",
+  yellow: "yellow",
 };
 
 // Server Component: no envía JS propio. Solo el efecto de inclinación
@@ -28,9 +30,9 @@ export function GameCard({ game }: { readonly game: Game }) {
         <div className="row">
           <div className="score-badge">
             <span>MEJOR PUNTUACIÓN</span>
-            <b>{game.best.toLocaleString("es-ES")}</b>
+            <b>{formatScore(game.best)}</b>
           </div>
-          <span className={BTN_CLASS[game.color]}>JUGAR</span>
+          <span className={buttonClass({ variant: BTN_VARIANT[game.color] })}>JUGAR</span>
         </div>
       </div>
     </TiltLink>

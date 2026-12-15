@@ -1,7 +1,16 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { GamePlayer } from "@/components/game-player";
+import { LoadingText } from "@/components/loading-text";
 import { GAMES, getGameById } from "@/lib/games";
+
+export async function generateMetadata({
+  params,
+}: PageProps<"/juegos/[id]/jugar">): Promise<Metadata> {
+  const game = getGameById((await params).id);
+  return game ? { title: `Jugando ${game.title}` } : {};
+}
 
 export function generateStaticParams() {
   return GAMES.map((game) => ({ id: game.id }));
@@ -22,9 +31,7 @@ export default function PlayPage({
 function PlayFallback() {
   return (
     <div className="av-player" aria-busy="true">
-      <div className="pixel text-[11px] tracking-[0.18em] text-ink-faint">
-        CARGANDO<span className="blink">_</span>
-      </div>
+      <LoadingText />
     </div>
   );
 }

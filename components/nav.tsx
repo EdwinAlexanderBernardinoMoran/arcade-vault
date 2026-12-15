@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { signOut, useSession } from "@/lib/session";
+import { Button, ButtonLink } from "@/components/ui/button";
 
 type NavSection = "biblioteca" | "salon" | "auth";
 
@@ -73,31 +74,31 @@ export function Nav() {
           <span>CRÉDITOS · 03</span>
         </div>
         {user ? (
-          <button
-            type="button"
-            className="btn ghost auth-btn"
+          <Button
+            variant="ghost"
+            className="auth-btn"
             onClick={signOut}
             title="Cerrar sesión"
             aria-label={`Cerrar sesión de ${user.name}`}
           >
             {user.name} <span aria-hidden="true">✕</span>
-          </button>
+          </Button>
         ) : (
-          <Link href="/auth" className="btn auth-btn">
+          <ButtonLink href="/auth" className="auth-btn">
             Iniciar Sesión
-          </Link>
+          </ButtonLink>
         )}
-        <button
+        <Button
           ref={hamburgerRef}
-          type="button"
-          className="btn ghost hamburger"
+          variant="ghost"
+          className="hamburger"
           onClick={() => setOpenedAt(pathname)}
           aria-label="Abrir menú"
           aria-expanded={open}
           aria-controls="av-mobile-panel"
         >
           ≡
-        </button>
+        </Button>
       </nav>
 
       <div
@@ -114,15 +115,14 @@ export function Nav() {
       >
         <div className="flex items-center justify-between">
           <div className="pixel neon-cyan text-[11px]">MENÚ</div>
-          <button
+          <Button
             ref={closeRef}
-            type="button"
-            className="btn ghost"
+            variant="ghost"
             onClick={close}
             aria-label="Cerrar menú"
           >
             ✕
-          </button>
+          </Button>
         </div>
         {NAV_LINKS.map(({ href, label, section: target }) => (
           <Link

@@ -120,16 +120,16 @@ Cada paso deja la app ejecutable con `npm run dev`.
 
 ## Criterios de aceptación
 
-- [ ] `npm run lint` y `npm run build` terminan sin errores ni avisos de TypeScript.
-- [ ] `/` muestra el hero y las 8 tarjetas de juego.
-- [ ] Escribir "caí" en el buscador deja solo la tarjeta CAÍDA.
-- [ ] Al elegir la categoría SHOOTER, la grilla muestra exactamente INVASORES y ROCAS.
-- [ ] Una búsqueda sin coincidencias muestra "NO HAY RESULTADOS".
-- [ ] Pulsar una tarjeta o su botón JUGAR navega a `/juegos/<id>`.
-- [ ] `/juegos/bloque-buster` muestra título, descripción larga, tres estadísticas y 10 filas de puntuaciones, con las 3 primeras con estilo de podio.
-- [ ] `/juegos/no-existe` muestra la página 404.
-- [ ] "JUGAR AHORA" lleva a `/juegos/<id>/jugar`, donde la puntuación sube sola cada ~220 ms.
-- [ ] PAUSA detiene el puntaje y muestra "EN PAUSA". REANUDAR lo retoma.
+- [x] `npm run lint` y `npm run build` terminan sin errores ni avisos de TypeScript.
+- [x] `/` muestra el hero y las 8 tarjetas de juego.
+- [x] Escribir "caí" en el buscador deja solo la tarjeta CAÍDA.
+- [x] Al elegir la categoría SHOOTER, la grilla muestra exactamente INVASORES y ROCAS.
+- [x] Una búsqueda sin coincidencias muestra "NO HAY RESULTADOS".
+- [x] Pulsar una tarjeta o su botón JUGAR navega a `/juegos/<id>`.
+- [x] `/juegos/bloque-buster` muestra título, descripción larga, tres estadísticas y 10 filas de puntuaciones, con las 3 primeras con estilo de podio.
+- [x] `/juegos/no-existe` muestra la página 404.
+- [x] "JUGAR AHORA" lleva a `/juegos/<id>/jugar`, donde la puntuación sube sola cada ~220 ms.
+- [x] PAUSA detiene el puntaje y muestra "EN PAUSA". REANUDAR lo retoma.
 - [ ] FIN abre el modal con la puntuación final. GUARDAR PUNTUACIÓN escribe una entrada en `localStorage["av_scores"]` y muestra "PUNTUACIÓN GUARDADA".
 - [ ] JUGAR DE NUEVO reinicia puntaje, vidas y nivel.
 - [ ] En `/auth`, enviar el formulario con usuario "kai" guarda `av_user = {"name":"KAI"}`, navega a `/` y el nav muestra `KAI`.

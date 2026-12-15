@@ -1,8 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef } from "react";
+import { formatScore } from "@/lib/format";
 import { MAX_NAME_LENGTH } from "@/lib/session";
+import { Button, ButtonLink } from "@/components/ui/button";
 
 interface GameOverDialogProps {
   readonly score: number;
@@ -41,7 +42,7 @@ export function GameOverDialog({
     >
       <h2 id="game-over-title">FIN DEL JUEGO</h2>
       <div className="final-label">PUNTUACIÓN FINAL</div>
-      <div className="final">{score.toLocaleString("es-ES")}</div>
+      <div className="final">{formatScore(score)}</div>
       {saved ? (
         <output className="toast-saved">
           ▸ PUNTUACIÓN GUARDADA_
@@ -58,18 +59,18 @@ export function GameOverDialog({
             placeholder="TUS INICIALES"
             aria-label="Tus iniciales"
           />
-          <button type="button" className="btn yellow" onClick={onSave}>
+          <Button variant="yellow" onClick={onSave}>
             GUARDAR PUNTUACIÓN
-          </button>
+          </Button>
         </div>
       )}
       <div className="actions">
-        <button type="button" className="btn" onClick={onRestart}>
+        <Button onClick={onRestart}>
           JUGAR DE NUEVO
-        </button>
-        <Link href="/" className="btn magenta">
+        </Button>
+        <ButtonLink href="/" variant="magenta">
           VOLVER AL VAULT
-        </Link>
+        </ButtonLink>
       </div>
     </dialog>
   );
