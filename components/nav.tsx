@@ -2,10 +2,19 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { signOut, useSession } from "@/lib/session";
 
 type NavSection = "biblioteca" | "salon" | "auth";
+
+const NAV_LINKS: readonly {
+  href: string;
+  label: string;
+  section: NavSection;
+}[] = [
+  { href: "/", label: "Biblioteca", section: "biblioteca" },
+  { href: "/salon", label: "Salón de la Fama", section: "salon" },
+];
 
 // La biblioteca incluye el detalle y el reproductor (/juegos/...).
 function sectionOf(pathname: string): NavSection | null {
@@ -18,12 +27,29 @@ function sectionOf(pathname: string): NavSection | null {
 export function Nav() {
   const pathname = usePathname();
   const { user } = useSession();
-  const [open, setOpen] = useState(false);
+  // El menú recuerda en qué ruta se abrió: al navegar (enlaces, atrás/adelante)
+  // deja de coincidir y se cierra solo, sin efectos ni setState en cascada.
+  const [openedAt, setOpenedAt] = useState<string | null>(null);
+  const open = openedAt === pathname;
+  const hamburgerRef = useRef<HTMLButtonElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
 
   const section = sectionOf(pathname);
   const activeClass = (target: NavSection) =>
     section === target ? "active" : undefined;
-  const close = () => setOpen(false);
+  const close = () => setOpenedAt(null);
+
+  useEffect(() => {
+    if (!open) return;
+    closeRef.current?.focus();
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setOpenedAt(null);
+      hamburgerRef.current?.focus();
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [open]);
 
   return (
     <>
@@ -35,12 +61,11 @@ export function Nav() {
           </div>
         </Link>
         <div className="links">
-          <Link href="/" className={activeClass("biblioteca")}>
-            Biblioteca
-          </Link>
-          <Link href="/salon" className={activeClass("salon")}>
-            Salón de la Fama
-          </Link>
+          {NAV_LINKS.map(({ href, label, section: target }) => (
+            <Link key={href} href={href} className={activeClass(target)}>
+              {label}
+            </Link>
+          ))}
         </div>
         <div className="spacer" />
         <div className="coin-counter">
@@ -52,9 +77,10 @@ export function Nav() {
             type="button"
             className="btn ghost auth-btn"
             onClick={signOut}
+            title="Cerrar sesión"
             aria-label={`Cerrar sesión de ${user.name}`}
           >
-            {user.name} ▾
+            {user.name} <span aria-hidden="true">✕</span>
           </button>
         ) : (
           <Link href="/auth" className="btn auth-btn">
@@ -62,9 +88,10 @@ export function Nav() {
           </Link>
         )}
         <button
+          ref={hamburgerRef}
           type="button"
           className="btn ghost hamburger"
-          onClick={() => setOpen(true)}
+          onClick={() => setOpenedAt(pathname)}
           aria-label="Abrir menú"
           aria-expanded={open}
           aria-controls="av-mobile-panel"
@@ -78,21 +105,51 @@ export function Nav() {
         onClick={close}
         aria-hidden="true"
       />
+      {/* `inert` cuando está cerrado: sus enlaces no reciben foco por Tab. */}
       <aside
         id="av-mobile-panel"
         className={open ? "av-mobile-panel open" : "av-mobile-panel"}
         aria-label="Menú de navegación"
+        inert={!open}
       >
-        <div className="pixel neon-cyan mb-4 text-[11px]">MENÚ</div>
-        <Link href="/" className={activeClass("biblioteca")} onClick={close}>
-          Biblioteca
-        </Link>
-        <Link href="/salon" className={activeClass("salon")} onClick={close}>
-          Salón de la Fama
-        </Link>
-        <Link href="/auth" className={activeClass("auth")} onClick={close}>
-          {user ? "Cuenta" : "Iniciar Sesión"}
-        </Link>
+        <div className="flex items-center justify-between">
+          <div className="pixel neon-cyan text-[11px]">MENÚ</div>
+          <button
+            ref={closeRef}
+            type="button"
+            className="btn ghost"
+            onClick={close}
+            aria-label="Cerrar menú"
+          >
+            ✕
+          </button>
+        </div>
+        {NAV_LINKS.map(({ href, label, section: target }) => (
+          <Link
+            key={href}
+            href={href}
+            className={activeClass(target)}
+            onClick={close}
+          >
+            {label}
+          </Link>
+        ))}
+        {user ? (
+          <button
+            type="button"
+            className="panel-link"
+            onClick={() => {
+              signOut();
+              close();
+            }}
+          >
+            Cerrar sesión ({user.name})
+          </button>
+        ) : (
+          <Link href="/auth" className={activeClass("auth")} onClick={close}>
+            Iniciar Sesión
+          </Link>
+        )}
         <div className="flex-1" />
         <div className="pixel text-[9px] tracking-[0.16em] text-ink-faint">
           CRÉDITOS · 03

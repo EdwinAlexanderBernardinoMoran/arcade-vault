@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { YourBestMark } from "@/components/your-best-mark";
 import { GAMES, type Game } from "@/lib/games";
-import { seededScores } from "@/lib/scores";
+import { getLeaderboard } from "@/lib/scores";
 
 const fmt = (value: number) => value.toLocaleString("es-ES");
 const pad = (value: number) => String(value).padStart(2, "0");
@@ -11,7 +11,7 @@ const PODIUM_CLASSES = ["top1", "top2", "top3"] as const;
 // Server Component: los datos son determinísticos y se calculan en el
 // servidor. El juego activo viene de la URL (?juego=id), no de estado local.
 export function HallOfFame({ game }: { readonly game: Game }) {
-  const rows = seededScores(game.id.length * 23 + 7, 12);
+  const rows = getLeaderboard(game.id, 12);
   const [first, second, third] = rows;
 
   const youRank = 8 + (game.id.length % 4);

@@ -14,7 +14,7 @@ export interface SessionUser {
 }
 
 const USER_KEY = "av_user";
-const MAX_NAME_LENGTH = 10;
+export const MAX_NAME_LENGTH = 10;
 
 const getUserSnapshot = (): string | null => readItem(USER_KEY);
 // En el servidor y durante la hidratación siempre hay invitado.

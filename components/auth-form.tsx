@@ -1,8 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useId, useState, type SyntheticEvent } from "react";
-import { login, signOut } from "@/lib/session";
+import { useId, useState } from "react";
+import { MAX_NAME_LENGTH, login, signOut } from "@/lib/session";
 
 type Tab = "in" | "up";
 
@@ -11,20 +11,23 @@ type Tab = "in" | "up";
 export function AuthForm() {
   const router = useRouter();
   const [tab, setTab] = useState<Tab>("in");
-  const [user, setUser] = useState("");
-  const [email, setEmail] = useState("");
-  const [pass, setPass] = useState("");
   const userId = useId();
   const emailId = useId();
   const passId = useId();
 
-  const handleSubmit = (event: SyntheticEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    login({ name: user.trim() || "PLAYER1" });
+  // Formulario no controlado: React entrega los campos como FormData al
+  // enviar, sin un useState por input. La auth es falsa, así que solo se usa
+  // el nombre de usuario; correo y contraseña se ignoran.
+  const handleSubmit = (formData: FormData) => {
+    const usernameValue = formData.get("username");
+    const username =
+      typeof usernameValue === "string" ? usernameValue.trim() : "";
+    login({ name: username || "PLAYER1" });
     router.push("/");
   };
 
-  const handleGuest = () => {
+  // El invitado no tiene sesión: se limpia cualquier usuario previo.
+  const handleContinueAsGuest = () => {
     signOut();
     router.push("/");
   };
@@ -59,13 +62,13 @@ export function AuthForm() {
           </button>
         </div>
 
-        <form onSubmit={handleSubmit}>
+        <form action={handleSubmit}>
           <div className="field">
             <label htmlFor={userId}>Usuario</label>
             <input
               id={userId}
-              value={user}
-              onChange={(event) => setUser(event.target.value)}
+              name="username"
+              maxLength={MAX_NAME_LENGTH}
               placeholder="px_kai"
               autoComplete="username"
             />
@@ -75,9 +78,8 @@ export function AuthForm() {
               <label htmlFor={emailId}>Correo electrónico</label>
               <input
                 id={emailId}
+                name="email"
                 type="email"
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
                 placeholder="jugador@vault.gg"
                 autoComplete="email"
               />
@@ -87,9 +89,8 @@ export function AuthForm() {
             <label htmlFor={passId}>Contraseña</label>
             <input
               id={passId}
+              name="password"
               type="password"
-              value={pass}
-              onChange={(event) => setPass(event.target.value)}
               placeholder="••••••••"
               autoComplete={tab === "in" ? "current-password" : "new-password"}
             />
@@ -103,17 +104,27 @@ export function AuthForm() {
         <button
           type="button"
           className="btn ghost mt-2.5 w-full"
-          onClick={handleGuest}
+          onClick={handleContinueAsGuest}
         >
           JUGAR COMO INVITADO
         </button>
 
         <div className="auth-divider">O CONTINÚA CON</div>
         <div className="social">
-          <button className="btn ghost" type="button">
+          <button
+            className="btn ghost disabled:cursor-not-allowed disabled:opacity-50"
+            type="button"
+            disabled
+            title="Próximamente"
+          >
             ◆ GOOGLE
           </button>
-          <button className="btn ghost" type="button">
+          <button
+            className="btn ghost disabled:cursor-not-allowed disabled:opacity-50"
+            type="button"
+            disabled
+            title="Próximamente"
+          >
             ▣ GITHUB
           </button>
         </div>

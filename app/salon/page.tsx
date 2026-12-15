@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { HallOfFame } from "@/components/hall-of-fame";
-import { GAMES } from "@/lib/games";
+import { GAMES, getGameById } from "@/lib/games";
 
 // `searchParams` (?juego=id) es un dato de petición: se lee dentro de
 // <Suspense> para mantener un shell estático (cacheComponents).
@@ -29,6 +29,6 @@ async function Hall({
 }) {
   const { juego } = await searchParams;
   // Un id inválido o ausente cae al primer juego, como antes.
-  const game = GAMES.find((candidate) => candidate.id === juego) ?? GAMES[0];
+  const game = getGameById(typeof juego === "string" ? juego : undefined) ?? GAMES[0];
   return <HallOfFame game={game} />;
 }

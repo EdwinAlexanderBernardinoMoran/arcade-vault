@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { GamePlayer } from "@/components/game-player";
-import { GAMES } from "@/lib/games";
+import { GAMES, getGameById } from "@/lib/games";
 
 export function generateStaticParams() {
   return GAMES.map((game) => ({ id: game.id }));
@@ -35,7 +35,7 @@ async function Player({
   readonly params: PageProps<"/juegos/[id]/jugar">["params"];
 }) {
   const { id } = await params;
-  const game = GAMES.find((candidate) => candidate.id === id);
+  const game = getGameById(id);
   if (!game) notFound();
 
   return <GamePlayer gameId={game.id} gameTitle={game.title} />;
