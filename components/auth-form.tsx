@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useId, useState, type SyntheticEvent } from "react";
-import { useSession } from "@/lib/session";
+import { login, signOut } from "@/lib/session";
 
 type Tab = "in" | "up";
 
@@ -10,7 +10,6 @@ type Tab = "in" | "up";
 // son decorativos (la autenticación real queda fuera de este spec).
 export function AuthForm() {
   const router = useRouter();
-  const { login, signOut } = useSession();
   const [tab, setTab] = useState<Tab>("in");
   const [user, setUser] = useState("");
   const [email, setEmail] = useState("");

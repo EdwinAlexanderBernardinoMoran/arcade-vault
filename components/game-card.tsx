@@ -1,5 +1,4 @@
-import Link from "next/link";
-import { TiltCard } from "@/components/tilt-card";
+import { TiltLink } from "@/components/tilt-link";
 import type { Game, GameColor } from "@/lib/games";
 
 // El prototipo solo da variante propia al magenta y al amarillo.
@@ -10,10 +9,11 @@ const BTN_CLASS: Record<GameColor, string> = {
   yellow: "btn yellow",
 };
 
+// Server Component: no envía JS propio. Solo el efecto de inclinación
+// vive en el Client Component <TiltLink>.
 export function GameCard({ game }: { readonly game: Game }) {
   return (
-    <TiltCard>
-    <Link
+    <TiltLink
       href={`/juegos/${game.id}`}
       className="card"
       aria-label={`Jugar ${game.title}`}
@@ -33,7 +33,6 @@ export function GameCard({ game }: { readonly game: Game }) {
           <span className={BTN_CLASS[game.color]}>JUGAR</span>
         </div>
       </div>
-    </Link>
-    </TiltCard>
+    </TiltLink>
   );
 }

@@ -113,3 +113,38 @@ export const CATS: readonly GameFilter[] = [
   "SHOOTER",
   "VERSUS",
 ];
+
+// --- Filtros de la biblioteca (viven en la URL: ?q=...&cat=...) ------------
+
+export interface LibraryFilters {
+  query: string;
+  category: GameFilter;
+}
+
+export function parseCategory(value: string | undefined): GameFilter {
+  return CATS.find((filter) => filter === value) ?? "TODOS";
+}
+
+export function filterGames(
+  games: readonly Game[],
+  { query, category }: LibraryFilters,
+): Game[] {
+  const term = query.trim().toLowerCase();
+  return games.filter(
+    (game) =>
+      (category === "TODOS" || game.cat === category) &&
+      game.title.toLowerCase().includes(term),
+  );
+}
+
+export function getGameById(id: string | undefined): Game | undefined {
+  return GAMES.find((game) => game.id === id);
+}
+
+export function libraryHref({ query, category }: LibraryFilters): string {
+  const params = new URLSearchParams();
+  if (query.trim()) params.set("q", query);
+  if (category !== "TODOS") params.set("cat", category);
+  const qs = params.toString();
+  return qs ? `/?${qs}` : "/";
+}

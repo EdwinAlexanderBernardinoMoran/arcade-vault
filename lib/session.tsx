@@ -7,59 +7,14 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
+import { parseJson, readItem, subscribe, writeItem } from "@/lib/storage";
 
 export interface SessionUser {
   name: string; // máx. 10 caracteres, mayúsculas
 }
 
-export interface SavedScore {
-  game: string;
-  score: number;
-  name: string;
-  at: number;
-}
-
 const USER_KEY = "av_user";
-const SCORES_KEY = "av_scores";
 const MAX_NAME_LENGTH = 10;
-
-// --- Almacenamiento con respaldo en memoria -------------------------------
-// Si localStorage está bloqueado (modo privado), la sesión sigue funcionando
-// mientras dure la pestaña, aunque no persista.
-
-const memory = new Map<string, string>();
-const listeners = new Set<() => void>();
-
-function readItem(key: string): string | null {
-  try {
-    return localStorage.getItem(key);
-  } catch {
-    // localStorage bloqueado: usar el respaldo en memoria.
-    return memory.get(key) ?? null;
-  }
-}
-
-function writeItem(key: string, value: string | null): void {
-  try {
-    if (value === null) localStorage.removeItem(key);
-    else localStorage.setItem(key, value);
-  } catch {
-    // localStorage bloqueado: usar el respaldo en memoria.
-    if (value === null) memory.delete(key);
-    else memory.set(key, value);
-  }
-  listeners.forEach((notify) => notify());
-}
-
-function subscribe(onChange: () => void): () => void {
-  listeners.add(onChange);
-  // Sincroniza cambios hechos desde otras pestañas.
-  window.addEventListener("storage", onChange);
-  return () => {
-    listeners.delete(onChange);
-    window.removeEventListener("storage", onChange);
-  };
-}
 
 const getUserSnapshot = (): string | null => readItem(USER_KEY);
 // En el servidor y durante la hidratación siempre hay invitado.
@@ -75,46 +30,25 @@ function isSessionUser(value: unknown): value is SessionUser {
 }
 
 function parseUser(raw: string | null): SessionUser | null {
-  if (!raw) return null;
-  try {
-    const parsed: unknown = JSON.parse(raw);
-    return isSessionUser(parsed) ? { name: parsed.name } : null;
-  } catch {
-    // JSON corrupto: se trata como sin sesión.
-    return null;
-  }
+  const parsed = parseJson(raw);
+  return isSessionUser(parsed) ? { name: parsed.name } : null;
 }
 
-// --- Acciones (referencias estables a nivel de módulo) --------------------
+// --- Acciones: no dependen de React, se importan directamente -------------
 
-function login(next: SessionUser): void {
+export function login(next: SessionUser): void {
   const name = next.name.trim().toUpperCase().slice(0, MAX_NAME_LENGTH);
   writeItem(USER_KEY, JSON.stringify({ name }));
 }
 
-function signOut(): void {
+export function signOut(): void {
   writeItem(USER_KEY, null);
 }
 
-function saveScore(entry: Omit<SavedScore, "at">): void {
-  let all: SavedScore[] = [];
-  try {
-    const parsed: unknown = JSON.parse(readItem(SCORES_KEY) ?? "[]");
-    if (Array.isArray(parsed)) all = parsed as SavedScore[];
-  } catch {
-    // JSON corrupto: se reinicia la lista.
-  }
-  all.push({ ...entry, at: Date.now() });
-  writeItem(SCORES_KEY, JSON.stringify(all));
-}
-
-// --- Contexto -------------------------------------------------------------
+// --- Contexto: solo expone el estado (el usuario actual) ------------------
 
 interface SessionContextValue {
   user: SessionUser | null;
-  login: (user: SessionUser) => void;
-  signOut: () => void;
-  saveScore: (entry: Omit<SavedScore, "at">) => void;
 }
 
 const SessionContext = createContext<SessionContextValue | null>(null);
@@ -129,8 +63,7 @@ export function SessionProvider({
     getUserSnapshot,
     getServerSnapshot,
   );
-  const user = useMemo(() => parseUser(rawUser), [rawUser]);
-  const value = useMemo(() => ({ user, login, signOut, saveScore }), [user]);
+  const value = useMemo(() => ({ user: parseUser(rawUser) }), [rawUser]);
 
   return <SessionContext value={value}>{children}</SessionContext>;
 }

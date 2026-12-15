@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { saveScore } from "@/lib/scores-store";
 import { useSession } from "@/lib/session";
 
 const TICK_MS = 220;
@@ -16,7 +17,7 @@ interface GamePlayerProps {
 // Simulación de la plantilla: el área de juego es solo el marco CRT con
 // decoración; el puntaje sube al azar. Aquí se montarán los juegos reales.
 export function GamePlayer({ gameId, gameTitle }: GamePlayerProps) {
-  const { user, saveScore } = useSession();
+  const { user } = useSession();
   const [score, setScore] = useState(0);
   const [lives, setLives] = useState(INITIAL_LIVES);
   const [paused, setPaused] = useState(false);
