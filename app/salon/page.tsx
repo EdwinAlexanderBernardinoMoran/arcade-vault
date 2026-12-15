@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Salón de la Fama" };
 
 // `searchParams` (?juego=id) es un dato de petición: se lee dentro de
 // <Suspense> para mantener un shell estático (cacheComponents).
-export default function HallPage({ searchParams }: PageProps<"/salon">) {
+export default function HallPage({ searchParams }: Readonly<PageProps<"/salon">>) {
   return (
     <Suspense fallback={<HallFallback />}>
       <Hall searchParams={searchParams} />

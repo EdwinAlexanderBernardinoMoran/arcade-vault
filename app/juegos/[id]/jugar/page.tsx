@@ -20,7 +20,7 @@ export function generateStaticParams() {
 // para que el shell estático sea instantáneo (cacheComponents).
 export default function PlayPage({
   params,
-}: PageProps<"/juegos/[id]/jugar">) {
+}: Readonly<PageProps<"/juegos/[id]/jugar">>) {
   return (
     <Suspense fallback={<PlayFallback />}>
       <Player params={params} />
