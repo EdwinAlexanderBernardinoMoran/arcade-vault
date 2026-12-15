@@ -1,7 +1,5 @@
-"use client";
-
 import Link from "next/link";
-import { useRef } from "react";
+import { TiltCard } from "@/components/tilt-card";
 import type { Game, GameColor } from "@/lib/games";
 
 // El prototipo solo da variante propia al magenta y al amarillo.
@@ -13,31 +11,11 @@ const BTN_CLASS: Record<GameColor, string> = {
 };
 
 export function GameCard({ game }: { readonly game: Game }) {
-  const tiltRef = useRef<HTMLAnchorElement>(null);
-  const href = `/juegos/${game.id}`;
-
-  const handleMouseMove = (event: React.MouseEvent<HTMLAnchorElement>) => {
-    const card = tiltRef.current;
-    if (!card) return;
-    const bounds = card.getBoundingClientRect();
-    // Posición del cursor respecto al centro de la tarjeta: de -0.5 a 0.5.
-    const offsetX = (event.clientX - bounds.left) / bounds.width - 0.5;
-    const offsetY = (event.clientY - bounds.top) / bounds.height - 0.5;
-    card.style.transform = `translateY(-6px) rotateX(${-offsetY * 6}deg) rotateY(${offsetX * 8}deg)`;
-  };
-
-  const handleMouseLeave = () => {
-    const card = tiltRef.current;
-    if (card) card.style.transform = "";
-  };
-
   return (
+    <TiltCard>
     <Link
-      href={href}
-      ref={tiltRef}
+      href={`/juegos/${game.id}`}
       className="card"
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
       aria-label={`Jugar ${game.title}`}
     >
       <div className="cover">
@@ -56,5 +34,6 @@ export function GameCard({ game }: { readonly game: Game }) {
         </div>
       </div>
     </Link>
+    </TiltCard>
   );
 }

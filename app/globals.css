@@ -325,6 +325,32 @@ a {
   }
 }
 
+/* Móvil estrecho (360 px): evita que el botón de sesión empuje la
+   hamburguesa fuera de la pantalla. */
+@media (max-width: 480px) {
+  .av-nav {
+    gap: 6px;
+    padding: 12px;
+  }
+  .av-nav .logo {
+    gap: 8px;
+  }
+  .av-nav .logo-text {
+    font-size: 11px;
+    letter-spacing: 0.08em;
+  }
+  .av-nav .auth-btn {
+    margin-left: 0;
+    padding: 10px 8px;
+    font-size: 9px;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+  .av-nav .hamburger {
+    padding: 10px 12px;
+  }
+}
+
 .av-mobile-panel {
   position: fixed;
   inset: 0 0 0 auto;
@@ -619,7 +645,8 @@ a {
   pointer-events: none;
 }
 .card:hover {
-  transform: translateY(-6px) rotateX(2deg) rotateY(-2deg);
+  transform: translateY(-6px) rotateX(var(--tilt-x, 2deg))
+    rotateY(var(--tilt-y, -2deg));
   border-color: var(--cyan);
   box-shadow:
     0 18px 40px -10px rgba(0, 245, 255, 0.4),
@@ -889,8 +916,12 @@ a {
 }
 @media (max-width: 900px) {
   .av-detail {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
+}
+/* Evita que el contenido (estadísticas, tabla) ensanche la columna. */
+.av-detail > * {
+  min-width: 0;
 }
 .detail-cover {
   aspect-ratio: 16 / 10;
@@ -953,6 +984,14 @@ a {
   color: var(--cyan);
   margin-top: 6px;
   text-shadow: 0 0 6px rgba(0, 245, 255, 0.5);
+}
+@media (max-width: 480px) {
+  .stat-strip > div {
+    padding: 10px;
+  }
+  .stat-strip .v {
+    font-size: 12px;
+  }
 }
 .detail-actions {
   display: flex;
