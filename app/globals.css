@@ -1276,6 +1276,8 @@ a {
   background: rgba(0, 0, 0, 0.7);
 }
 .modal {
+  /* El reset global `margin: 0` anula el margin:auto nativo que centra el <dialog>. */
+  margin: auto;
   width: min(480px, 96vw);
   background: var(--bg-2);
   border: 1px solid var(--magenta);

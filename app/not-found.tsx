@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { ButtonLink } from "@/components/ui/button";
 
 export default function NotFound() {
   return (
@@ -13,9 +13,9 @@ export default function NotFound() {
         Esta página no existe en el Vault. Quizá el cartucho se quedó sin
         corriente.
       </p>
-      <Link href="/" className="btn lg mt-8">
+      <ButtonLink href="/" size="lg" className="mt-8">
         VOLVER AL VAULT
-      </Link>
+      </ButtonLink>
     </div>
   );
 }

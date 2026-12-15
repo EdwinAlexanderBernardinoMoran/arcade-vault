@@ -1,6 +1,10 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
+import { LoadingText } from "@/components/loading-text";
 import { HallOfFame } from "@/components/hall-of-fame";
 import { GAMES, getGameById } from "@/lib/games";
+
+export const metadata: Metadata = { title: "Salón de la Fama" };
 
 // `searchParams` (?juego=id) es un dato de petición: se lee dentro de
 // <Suspense> para mantener un shell estático (cacheComponents).
@@ -15,9 +19,7 @@ export default function HallPage({ searchParams }: PageProps<"/salon">) {
 function HallFallback() {
   return (
     <div className="av-hall" aria-busy="true">
-      <div className="pixel text-[11px] tracking-[0.18em] text-ink-faint">
-        CARGANDO<span className="blink">_</span>
-      </div>
+      <LoadingText />
     </div>
   );
 }

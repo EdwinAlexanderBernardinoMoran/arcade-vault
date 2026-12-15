@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { YourBestMark } from "@/components/your-best-mark";
+import { formatScore } from "@/lib/format";
 import { GAMES, type Game } from "@/lib/games";
 import { getLeaderboard } from "@/lib/scores";
+import { ButtonLink } from "@/components/ui/button";
 
-const fmt = (value: number) => value.toLocaleString("es-ES");
 const pad = (value: number) => String(value).padStart(2, "0");
 const ROW_DELAY_MS = 50;
 const PODIUM_CLASSES = ["top1", "top2", "top3"] as const;
@@ -45,7 +46,7 @@ export function HallOfFame({ game }: { readonly game: Game }) {
         <div className="podium-slot silver">
           <div className="rank-num">02</div>
           <div className="name">{second.name}</div>
-          <div className="score">{fmt(second.score)}</div>
+          <div className="score">{formatScore(second.score)}</div>
           <div className="date">{second.date}</div>
         </div>
         <div className="podium-slot gold">
@@ -54,13 +55,13 @@ export function HallOfFame({ game }: { readonly game: Game }) {
           </div>
           <div className="rank-num mt-1 text-[36px]!">01</div>
           <div className="name">{first.name}</div>
-          <div className="score text-[20px]!">{fmt(first.score)}</div>
+          <div className="score text-[20px]!">{formatScore(first.score)}</div>
           <div className="date">{first.date}</div>
         </div>
         <div className="podium-slot bronze">
           <div className="rank-num">03</div>
           <div className="name">{third.name}</div>
-          <div className="score">{fmt(third.score)}</div>
+          <div className="score">{formatScore(third.score)}</div>
           <div className="date">{third.date}</div>
         </div>
       </div>
@@ -82,7 +83,7 @@ export function HallOfFame({ game }: { readonly game: Game }) {
             >
               <div className="rk">#{pad(row.rank)}</div>
               <div className="pl">{row.name}</div>
-              <div className="sc">{fmt(row.score)}</div>
+              <div className="sc">{formatScore(row.score)}</div>
               <div className="dt">{row.date}</div>
             </div>
           );
@@ -96,9 +97,9 @@ export function HallOfFame({ game }: { readonly game: Game }) {
       </div>
 
       <div className="mt-8 text-center">
-        <Link href="/" className="btn lg">
+        <ButtonLink href="/" size="lg">
           VOLVER A LA BIBLIOTECA
-        </Link>
+        </ButtonLink>
       </div>
     </div>
   );

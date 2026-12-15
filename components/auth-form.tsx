@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
 import { MAX_NAME_LENGTH, login, signOut } from "@/lib/session";
+import { Button } from "@/components/ui/button";
 
 type Tab = "in" | "up";
 
@@ -96,37 +97,37 @@ export function AuthForm() {
             />
           </div>
 
-          <button className="btn lg mt-2 w-full" type="submit">
+          <Button type="submit" size="lg" className="mt-2 w-full">
             {tab === "in" ? "ENTRAR AL VAULT" : "CREAR Y JUGAR"}
-          </button>
+          </Button>
         </form>
 
-        <button
-          type="button"
-          className="btn ghost mt-2.5 w-full"
+        <Button
+          variant="ghost"
+          className="mt-2.5 w-full"
           onClick={handleContinueAsGuest}
         >
           JUGAR COMO INVITADO
-        </button>
+        </Button>
 
         <div className="auth-divider">O CONTINÚA CON</div>
         <div className="social">
-          <button
-            className="btn ghost disabled:cursor-not-allowed disabled:opacity-50"
-            type="button"
+          <Button
+            variant="ghost"
+            className="disabled:cursor-not-allowed disabled:opacity-50"
             disabled
             title="Próximamente"
           >
             ◆ GOOGLE
-          </button>
-          <button
-            className="btn ghost disabled:cursor-not-allowed disabled:opacity-50"
-            type="button"
+          </Button>
+          <Button
+            variant="ghost"
+            className="disabled:cursor-not-allowed disabled:opacity-50"
             disabled
             title="Próximamente"
           >
             ▣ GITHUB
-          </button>
+          </Button>
         </div>
 
         <div className="mt-4.5 text-center text-[11px] tracking-widest text-ink-faint">
