@@ -65,21 +65,24 @@ const getUserSnapshot = (): string | null => readItem(USER_KEY);
 // En el servidor y durante la hidratación siempre hay invitado.
 const getServerSnapshot = (): string | null => null;
 
+function isSessionUser(value: unknown): value is SessionUser {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "name" in value &&
+    typeof value.name === "string"
+  );
+}
+
 function parseUser(raw: string | null): SessionUser | null {
   if (!raw) return null;
   try {
     const parsed: unknown = JSON.parse(raw);
-    if (
-      parsed &&
-      typeof parsed === "object" &&
-      typeof (parsed as SessionUser).name === "string"
-    ) {
-      return { name: (parsed as SessionUser).name };
-    }
+    return isSessionUser(parsed) ? { name: parsed.name } : null;
   } catch {
     // JSON corrupto: se trata como sin sesión.
+    return null;
   }
-  return null;
 }
 
 // --- Acciones (referencias estables a nivel de módulo) --------------------

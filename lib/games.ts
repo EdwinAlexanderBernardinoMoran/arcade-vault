@@ -104,7 +104,9 @@ export const GAMES: Game[] = [
   },
 ];
 
-export const CATS: ("TODOS" | GameCategory)[] = [
+export type GameFilter = "TODOS" | GameCategory;
+
+export const CATS: readonly GameFilter[] = [
   "TODOS",
   "ARCADE",
   "PUZZLE",
