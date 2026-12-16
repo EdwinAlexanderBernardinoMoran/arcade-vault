@@ -13,7 +13,7 @@ export default function NotFound() {
         Esta página no existe en el Vault. Quizá el cartucho se quedó sin
         corriente.
       </p>
-      <ButtonLink href="/" size="lg" className="mt-8">
+      <ButtonLink href="/games" size="lg" className="mt-8">
         VOLVER AL VAULT
       </ButtonLink>
     </div>

@@ -68,7 +68,7 @@ export function GameOverDialog({
         <Button onClick={onRestart}>
           JUGAR DE NUEVO
         </Button>
-        <ButtonLink href="/" variant="magenta">
+        <ButtonLink href="/games" variant="magenta">
           VOLVER AL VAULT
         </ButtonLink>
       </div>

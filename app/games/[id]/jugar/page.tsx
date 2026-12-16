@@ -7,7 +7,7 @@ import { GAMES, getGameById } from "@/lib/games";
 
 export async function generateMetadata({
   params,
-}: PageProps<"/juegos/[id]/jugar">): Promise<Metadata> {
+}: PageProps<"/games/[id]/jugar">): Promise<Metadata> {
   const game = getGameById((await params).id);
   return game ? { title: `Jugando ${game.title}` } : {};
 }
@@ -20,7 +20,7 @@ export function generateStaticParams() {
 // para que el shell estático sea instantáneo (cacheComponents).
 export default function PlayPage({
   params,
-}: Readonly<PageProps<"/juegos/[id]/jugar">>) {
+}: Readonly<PageProps<"/games/[id]/jugar">>) {
   return (
     <Suspense fallback={<PlayFallback />}>
       <Player params={params} />
@@ -39,7 +39,7 @@ function PlayFallback() {
 async function Player({
   params,
 }: {
-  readonly params: PageProps<"/juegos/[id]/jugar">["params"];
+  readonly params: PageProps<"/games/[id]/jugar">["params"];
 }) {
   const { id } = await params;
   const game = getGameById(id);
