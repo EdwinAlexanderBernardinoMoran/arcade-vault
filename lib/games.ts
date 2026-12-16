@@ -158,5 +158,5 @@ export function libraryHref({ query, category }: LibraryFilters): string {
   if (query.trim()) params.set("q", query);
   if (category !== "TODOS") params.set("cat", category);
   const qs = params.toString();
-  return qs ? `/?${qs}` : "/";
+  return qs ? `/games?${qs}` : "/games";
 }
