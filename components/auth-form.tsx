@@ -24,13 +24,13 @@ export function AuthForm() {
     const username =
       typeof usernameValue === "string" ? usernameValue.trim() : "";
     login({ name: username || "PLAYER1" });
-    router.push("/");
+    router.push("/games");
   };
 
   // El invitado no tiene sesión: se limpia cualquier usuario previo.
   const handleContinueAsGuest = () => {
     signOut();
-    router.push("/");
+    router.push("/games");
   };
 
   return (

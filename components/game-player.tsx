@@ -121,7 +121,7 @@ export function GamePlayer({ gameId, gameTitle }: GamePlayerProps) {
           <Button variant="magenta" onClick={() => dispatch({ type: "end" })}>
             FIN
           </Button>
-          <ButtonLink href={`/juegos/${gameId}`} variant="ghost">
+          <ButtonLink href={`/games/${gameId}`} variant="ghost">
             SALIR
           </ButtonLink>
         </div>
