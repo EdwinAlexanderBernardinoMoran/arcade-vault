@@ -97,7 +97,7 @@ export function HallOfFame({ game }: { readonly game: Game }) {
       </div>
 
       <div className="mt-8 text-center">
-        <ButtonLink href="/" size="lg">
+        <ButtonLink href="/games" size="lg">
           VOLVER A LA BIBLIOTECA
         </ButtonLink>
       </div>

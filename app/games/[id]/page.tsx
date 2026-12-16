@@ -14,7 +14,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({
   params,
-}: PageProps<"/juegos/[id]">): Promise<Metadata> {
+}: PageProps<"/games/[id]">): Promise<Metadata> {
   const game = getGameById((await params).id);
   if (!game) return {};
   return {
@@ -27,7 +27,7 @@ const ROW_CLASSES = ["lb-row top1", "lb-row top2", "lb-row top3"] as const;
 
 // La página es síncrona: el acceso a `params` ocurre dentro de <Suspense>
 // para que el shell estático sea instantáneo (cacheComponents).
-export default function GameDetailPage({ params }: { readonly params: PageProps<"/juegos/[id]">["params"] }) {
+export default function GameDetailPage({ params }: { readonly params: PageProps<"/games/[id]">["params"] }) {
   return (
     <Suspense fallback={<DetailFallback />}>
       <GameDetail params={params} />
@@ -46,7 +46,7 @@ function DetailFallback() {
 async function GameDetail({
   params,
 }: {
-  readonly params: PageProps<"/juegos/[id]">["params"];
+  readonly params: PageProps<"/games/[id]">["params"];
 }) {
   const { id } = await params;
   const game = getGameById(id);
@@ -91,10 +91,10 @@ async function GameDetail({
             </div>
           </div>
           <div className="detail-actions">
-            <ButtonLink href={`/juegos/${game.id}/jugar`} size="xl" className="pulse">
+            <ButtonLink href={`/games/${game.id}/jugar`} size="xl" className="pulse">
               ▶ JUGAR AHORA
             </ButtonLink>
-            <ButtonLink href="/" variant="ghost" size="lg">
+            <ButtonLink href="/games" variant="ghost" size="lg">
               VOLVER AL VAULT
             </ButtonLink>
           </div>

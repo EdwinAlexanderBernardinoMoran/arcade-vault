@@ -6,20 +6,22 @@ import { useEffect, useRef, useState } from "react";
 import { signOut, useSession } from "@/lib/session";
 import { Button, ButtonLink } from "@/components/ui/button";
 
-type NavSection = "biblioteca" | "salon" | "auth";
+type NavSection = "inicio" | "biblioteca" | "salon" | "auth";
 
 const NAV_LINKS: readonly {
   href: string;
   label: string;
   section: NavSection;
 }[] = [
-  { href: "/", label: "Biblioteca", section: "biblioteca" },
+  { href: "/", label: "Inicio", section: "inicio" },
+  { href: "/games", label: "Biblioteca", section: "biblioteca" },
   { href: "/salon", label: "Salón de la Fama", section: "salon" },
 ];
 
-// La biblioteca incluye el detalle y el reproductor (/juegos/...).
+// La biblioteca incluye el detalle y el reproductor (/games/...).
 function sectionOf(pathname: string): NavSection | null {
-  if (pathname === "/" || pathname.startsWith("/juegos")) return "biblioteca";
+  if (pathname === "/") return "inicio";
+  if (pathname.startsWith("/games")) return "biblioteca";
   if (pathname.startsWith("/salon")) return "salon";
   if (pathname.startsWith("/auth")) return "auth";
   return null;

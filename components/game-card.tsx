@@ -16,7 +16,7 @@ const BTN_VARIANT: Record<GameColor, ButtonVariant> = {
 export function GameCard({ game }: { readonly game: Game }) {
   return (
     <TiltLink
-      href={`/juegos/${game.id}`}
+      href={`/games/${game.id}`}
       className="card"
       aria-label={`Jugar ${game.title}`}
     >
