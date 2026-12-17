@@ -1,6 +1,7 @@
 "use server";
 
 import { Resend } from "resend";
+import { buildContactEmail } from "@/lib/contact-email";
 import {
   validateContact,
   type ContactInput,
@@ -46,13 +47,14 @@ export async function sendContact(input: ContactInput): Promise<ContactResult> {
     // de la clave.
     const resend = new Resend(apiKey);
     // `emails.send` no lanza ante errores de la API: los devuelve en `error`.
+    const { subject, html, text } = buildContactEmail({ name, email, message });
     const { error } = await resend.emails.send({
       from: FROM,
       to,
       replyTo: email,
-      // Sin saltos de línea: el asunto es una cabecera.
-      subject: `Contacto Arcade Vault: ${name.replace(/\s+/g, " ")}`,
-      text: `Nombre: ${name}\nCorreo: ${email}\n\n${message}`,
+      subject,
+      html,
+      text,
     });
     if (error) {
       console.error("sendContact: Resend rechazó el envío", error);
