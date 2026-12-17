@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { signOut, useSession } from "@/lib/session";
 import { Button, ButtonLink } from "@/components/ui/button";
 
-type NavSection = "inicio" | "biblioteca" | "salon" | "auth";
+type NavSection = "inicio" | "biblioteca" | "salon" | "about" | "auth";
 
 const NAV_LINKS: readonly {
   href: string;
@@ -16,6 +16,7 @@ const NAV_LINKS: readonly {
   { href: "/", label: "Inicio", section: "inicio" },
   { href: "/games", label: "Biblioteca", section: "biblioteca" },
   { href: "/salon", label: "Salón de la Fama", section: "salon" },
+  { href: "/about", label: "Acerca de", section: "about" },
 ];
 
 // La biblioteca incluye el detalle y el reproductor (/games/...).
@@ -23,6 +24,7 @@ function sectionOf(pathname: string): NavSection | null {
   if (pathname === "/") return "inicio";
   if (pathname.startsWith("/games")) return "biblioteca";
   if (pathname.startsWith("/salon")) return "salon";
+  if (pathname.startsWith("/about")) return "about";
   if (pathname.startsWith("/auth")) return "auth";
   return null;
 }

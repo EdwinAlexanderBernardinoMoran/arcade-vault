@@ -11,6 +11,8 @@ export type ButtonSize = "md" | "lg" | "xl";
 interface StyleProps {
   readonly variant?: ButtonVariant;
   readonly size?: ButtonSize;
+  /** Al pulsar se hunde más (`.btn.press`); para botones de envío grandes. */
+  readonly press?: boolean;
 }
 
 const VARIANT_CLASS: Record<ButtonVariant, string> = {
@@ -29,9 +31,16 @@ const SIZE_CLASS: Record<ButtonSize, string> = {
 export function buttonClass({
   variant = "primary",
   size = "md",
+  press = false,
   className,
 }: StyleProps & { readonly className?: string } = {}): string {
-  return ["btn", VARIANT_CLASS[variant], SIZE_CLASS[size], className]
+  return [
+    "btn",
+    VARIANT_CLASS[variant],
+    SIZE_CLASS[size],
+    press && "press",
+    className,
+  ]
     .filter(Boolean)
     .join(" ");
 }
@@ -39,6 +48,7 @@ export function buttonClass({
 export function Button({
   variant,
   size,
+  press,
   className,
   type = "button",
   ...props
@@ -46,7 +56,7 @@ export function Button({
   return (
     <button
       type={type}
-      className={buttonClass({ variant, size, className })}
+      className={buttonClass({ variant, size, press, className })}
       {...props}
     />
   );
@@ -55,10 +65,14 @@ export function Button({
 export function ButtonLink({
   variant,
   size,
+  press,
   className,
   ...props
 }: StyleProps & ComponentProps<typeof Link>) {
   return (
-    <Link className={buttonClass({ variant, size, className })} {...props} />
+    <Link
+      className={buttonClass({ variant, size, press, className })}
+      {...props}
+    />
   );
 }
