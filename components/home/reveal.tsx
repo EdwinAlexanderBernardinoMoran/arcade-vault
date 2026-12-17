@@ -4,16 +4,22 @@ import { useEffect, useRef, type ReactNode } from "react";
 
 // Sección que aparece al entrar en pantalla. La clase `.reveal` (que oculta)
 // se añade solo tras montar: sin JavaScript el contenido queda visible.
+// `as="div"` y `decorative` sirven para adornos que los lectores de pantalla
+// deben ignorar (p. ej. el divisor de píxeles).
 export function Reveal({
   id,
   className,
+  as: Tag = "section",
+  decorative = false,
   children,
 }: {
   readonly id?: string;
   readonly className: string;
+  readonly as?: "section" | "div";
+  readonly decorative?: boolean;
   readonly children: ReactNode;
 }) {
-  const ref = useRef<HTMLElement>(null);
+  const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const element = ref.current;
@@ -32,8 +38,13 @@ export function Reveal({
   }, []);
 
   return (
-    <section ref={ref} id={id} className={className}>
+    <Tag
+      ref={ref}
+      id={id}
+      className={className}
+      aria-hidden={decorative || undefined}
+    >
       {children}
-    </section>
+    </Tag>
   );
 }
